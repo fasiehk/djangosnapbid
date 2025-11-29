@@ -1,0 +1,164 @@
+{% extends 'auctions/base.html' %}
+
+{% block title %}Advanced Search - AuctionHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-search"></i> Advanced Search</h1>
+        <p class="text-muted">Find exactly what you're looking for</p>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="card shadow mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-funnel"></i> Search Filters</h5>
+    </div>
+    <div class="card-body">
+        <form method="get">
+            <div class="row g-3">
+                <!-- Search Query -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Keywords</label>
+                    {{ search_form.query }}
+                    <small class="text-muted">Search in title and description</small>
+                </div>
+                
+                <!-- Category -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Category</label>
+                    {{ search_form.category }}
+                </div>
+                
+                <!-- Seller -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Seller Username</label>
+                    {{ search_form.seller }}
+                </div>
+                
+                <!-- Status -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Auction Status</label>
+                    {{ search_form.status }}
+                </div>
+                
+                <!-- Price Range -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Price Range</label>
+                    <div class="row g-2">
+                        <div class="col">
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ search_form.min_price }}
+                            </div>
+                        </div>
+                        <div class="col-auto d-flex align-items-center">
+                            <span>to</span>
+                        </div>
+                        <div class="col">
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ search_form.max_price }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sort By -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Sort Results By</label>
+                    {{ search_form.sort_by }}
+                </div>
+                
+                <!-- Buttons -->
+                <div class="col-12">
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        <a href="{% url 'advanced-search' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-clockwise"></i> Reset
+                        </a>
+                        <a href="{% url 'auctions-home' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-house"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results -->
+<div class="row mb-3">
+    <div class="col">
+        <h4>Search Results
+            <span class="badge bg-primary">{{ total_results }} found</span>
+        </h4>
+    </div>
+</div>
+
+{% if auctions %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for auction in auctions %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            {% if auction.image %}
+            <img src="{{ auction.image.url }}" class="card-img-top" alt="{{ auction.title }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="bi bi-image text-white fs-1"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ auction.title }}</h5>
+                <p class="card-text text-muted small">{{ auction.description|truncatewords:20 }}</p>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-primary fs-6">${{ auction.current_price }}</span>
+                    <span class="badge bg-info">{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}</span>
+                </div>
+                
+                <div class="text-muted small mb-2">
+                    <i class="bi bi-person"></i> {{ auction.seller.username }}
+                </div>
+                
+                <a href="{% url 'auction-detail' auction.pk %}" class="btn btn-outline-primary w-100">
+                    View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+        {% endif %}
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-info">
+    <h4><i class="bi bi-info-circle"></i> No Results Found</h4>
+    <p>Try adjusting your search criteria</p>
+</div>
+{% endif %}
+{% endblock %}

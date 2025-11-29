@@ -1,0 +1,187 @@
+{% extends 'auctions/base.html' %}
+
+{% block title %}Seller Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-shop"></i> Seller Dashboard</h1>
+        <p class="text-muted">Manage your auction listings and track performance</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'create-auction' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Create New Auction
+        </a>
+    </div>
+</div>
+
+{% if auctions %}
+<div class="card shadow">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">My Auction Items</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item</th>
+                        <th>Starting Price</th>
+                        <th>Current Price</th>
+                        <th>Highest Bid</th>
+                        <th>Total Bids</th>
+                        <th>Status</th>
+                        <th>End Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for auction in auctions %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if auction.image %}
+                                <img src="{{ auction.image.url }}" alt="{{ auction.title }}" 
+                                     class="me-2" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                {% endif %}
+                                <div>
+                                    <strong>{{ auction.title }}</strong><br>
+                                    <small class="text-muted">{{ auction.category.name }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${{ auction.starting_price }}</td>
+                        <td><strong class="text-primary">${{ auction.current_price }}</strong></td>
+                        <td>
+                            {% if auction.highest_bid_amount %}
+                                <span class="text-success">${{ auction.highest_bid_amount }}</span>
+                                {% with highest_bid=auction.get_highest_bid %}
+                                {% if highest_bid %}
+                                    <br><small class="text-muted">by {{ highest_bid.bidder.username }}</small>
+                                {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <span class="text-muted">No bids</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ auction.bid_count }}</span>
+                        </td>
+                        <td>
+                            {% if auction.is_active %}
+                                {% if auction.is_expired %}
+                                    <span class="badge bg-warning">Expired</span>
+                                {% else %}
+                                    <span class="badge bg-success">Active</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-danger">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>{{ auction.end_time|date:"M d, Y" }}<br>{{ auction.end_time|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'auction-detail' auction.pk %}" class="btn btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'edit-auction' auction.pk %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'delete-auction' auction.pk %}" class="btn btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<!-- Summary Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-success">{{ auctions|length }}</h3>
+                <p class="text-muted mb-0">Total Auctions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-primary">
+                    {% with active=0 %}
+                    {% for auction in auctions %}
+                        {% if auction.is_active %}
+                            {% with active=active|add:1 %}{% endwith %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ active }}
+                    {% endwith %}
+                </h3>
+                <p class="text-muted mb-0">Active Auctions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-info">
+                    {% with total_bids=0 %}
+                    {% for auction in auctions %}
+                        {% with total_bids=total_bids|add:auction.bid_count %}{% endwith %}
+                    {% endfor %}
+                    {{ total_bids }}
+                    {% endwith %}
+                </h3>
+                <p class="text-muted mb-0">Total Bids Received</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-warning">
+                    {% with with_bids=0 %}
+                    {% for auction in auctions %}
+                        {% if auction.bid_count > 0 %}
+                            {% with with_bids=with_bids|add:1 %}{% endwith %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ with_bids }}
+                    {% endwith %}
+                </h3>
+                <p class="text-muted mb-0">Items With Bids</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-info">
+    <h4><i class="bi bi-info-circle"></i> No Auctions Yet</h4>
+    <p>You haven't created any auction listings yet. Start selling now!</p>
+    <a href="{% url 'create-auction' %}" class="btn btn-success">Create Your First Auction</a>
+</div>
+{% endif %}
+{% endblock %}

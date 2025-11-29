@@ -1,0 +1,148 @@
+{% extends 'auctions/base.html' %}
+
+{% block title %}My Conversations - AuctionHub{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-chat-dots-fill fs-1 text-primary me-3"></i>
+            <div>
+                <h1 class="mb-0">My Conversations</h1>
+                <p class="text-muted mb-0">Chat with buyers and sellers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if threads %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card shadow-sm">
+            <div class="list-group list-group-flush">
+                {% for thread in threads %}
+                <a href="{% url 'chat-detail' thread.pk %}" 
+                   class="list-group-item list-group-item-action p-4 border-bottom hover-shadow-sm"
+                   style="transition: all 0.3s;">
+                    
+                    <div class="d-flex align-items-start">
+                        <!-- Item Image -->
+                        <div class="flex-shrink-0 me-3">
+                            {% if thread.item.image %}
+                            <img src="{{ thread.item.image.url }}" 
+                                 alt="{{ thread.item.title }}" 
+                                 class="rounded shadow-sm"
+                                 style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-secondary d-flex align-items-center justify-content-center rounded shadow-sm"
+                                 style="width: 80px; height: 80px;">
+                                <i class="bi bi-image text-white fs-2"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Chat Info -->
+                        <div class="flex-grow-1">
+                            <!-- User Info & Role -->
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-person-circle fs-4 text-primary me-2"></i>
+                                <h5 class="mb-0 me-2">{{ thread.other_user.username }}</h5>
+                                <span class="badge bg-{% if thread.user_role == 'Buyer' %}info{% else %}success{% endif %}">
+                                    <i class="bi bi-{% if thread.user_role == 'Buyer' %}cart{% else %}shop{% endif %}"></i>
+                                    {{ thread.user_role }}
+                                </span>
+                            </div>
+                            
+                            <!-- Item Name -->
+                            <div class="mb-2">
+                                <i class="bi bi-box-seam text-muted me-1"></i>
+                                <strong class="text-dark">{{ thread.item.title }}</strong>
+                                <span class="badge bg-primary ms-2">${{ thread.item.current_price }}</span>
+                            </div>
+                            
+                            <!-- Last Message -->
+                            {% if thread.last_message %}
+                            <div class="text-muted">
+                                <i class="bi bi-chat-left-quote me-1"></i>
+                                <strong>{{ thread.last_message.sender.username }}:</strong> 
+                                {{ thread.last_message.message|truncatewords:12 }}
+                            </div>
+                            <div class="mt-1">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> {{ thread.last_message.timestamp|timesince }} ago
+                                </small>
+                            </div>
+                            {% else %}
+                            <p class="text-muted mb-0">
+                                <em><i class="bi bi-inbox"></i> No messages yet - Start the conversation!</em>
+                            </p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Arrow Icon -->
+                        <div class="align-self-center ms-3">
+                            <i class="bi bi-chevron-right fs-4 text-muted"></i>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-chat-dots display-1 text-muted"></i>
+            </div>
+            <h2 class="mb-3">No Conversations Yet</h2>
+            <p class="text-muted mb-4">
+                Start chatting with sellers about items you're interested in, or buyers interested in your items.
+            </p>
+            <a href="{% url 'auctions-home' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-search"></i> Browse Auctions
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hover-shadow-sm:hover {
+        box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.1) !important;
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

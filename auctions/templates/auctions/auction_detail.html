@@ -1,0 +1,290 @@
+{% extends 'auctions/base.html' %}
+
+{% block title %}{{ auction.title }} - AuctionHub{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'auctions-home' %}">Home</a></li>
+        <li class="breadcrumb-item active">{{ auction.title|truncatewords:5 }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <!-- Image Gallery Section -->
+    <div class="col-lg-6 mb-4">
+        {% if auction.images.exists or auction.image %}
+        <div id="auctionCarousel" class="carousel slide shadow-sm" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <!-- Primary Image -->
+                {% if auction.image %}
+                <div class="carousel-item active">
+                    <img src="{{ auction.image.url }}" class="d-block w-100" alt="{{ auction.title }}" style="height: 500px; object-fit: contain; background: #f8f9fa;">
+                </div>
+                {% endif %}
+                
+                <!-- Gallery Images -->
+                {% for img in auction.images.all %}
+                <div class="carousel-item {% if not auction.image and forloop.first %}active{% endif %}">
+                    <img src="{{ img.image.url }}" class="d-block w-100" alt="{{ img.caption|default:auction.title }}" style="height: 500px; object-fit: contain; background: #f8f9fa;">
+                    {% if img.caption %}
+                    <div class="carousel-caption d-none d-md-block">
+                        <p class="bg-dark bg-opacity-75 rounded p-2">{{ img.caption }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Carousel Controls -->
+            {% if auction.images.count > 0 or auction.image %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#auctionCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#auctionCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+            {% endif %}
+            
+            <!-- Indicators -->
+            <div class="carousel-indicators">
+                {% if auction.image %}
+                <button type="button" data-bs-target="#auctionCarousel" data-bs-slide-to="0" class="active"></button>
+                {% endif %}
+                {% for img in auction.images.all %}
+                <button type="button" data-bs-target="#auctionCarousel" data-bs-slide-to="{% if auction.image %}{{ forloop.counter }}{% else %}{{ forloop.counter0 }}{% endif %}" {% if not auction.image and forloop.first %}class="active"{% endif %}></button>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Thumbnail Gallery -->
+        <div class="row g-2 mt-2">
+            {% if auction.image %}
+            <div class="col-3">
+                <img src="{{ auction.image.url }}" class="img-thumbnail" alt="Primary" style="height: 80px; object-fit: cover; cursor: pointer;" onclick="document.querySelector('[data-bs-slide-to=\'0\']').click()">
+            </div>
+            {% endif %}
+            {% for img in auction.images.all %}
+            <div class="col-3">
+                <img src="{{ img.image.url }}" class="img-thumbnail" alt="Gallery {{ forloop.counter }}" style="height: 80px; object-fit: cover; cursor: pointer;" onclick="document.querySelector('[data-bs-slide-to=\'{% if auction.image %}{{ forloop.counter }}{% else %}{{ forloop.counter0 }}{% endif %}\']').click()">
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card shadow-sm">
+            <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 500px;">
+                <i class="bi bi-image text-white" style="font-size: 5rem;"></i>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Details Section -->
+    <div class="col-lg-6">
+        <h1 class="display-5 mb-3">{{ auction.title }}</h1>
+        
+        {% if auction.category %}
+        <p class="mb-3">
+            <span class="badge bg-secondary fs-6">
+                <i class="bi bi-tag"></i> {{ auction.category.name }}
+            </span>
+        </p>
+        {% endif %}
+        
+        <!-- Watchlist Button -->
+        {% if user.is_authenticated and auction.seller != user %}
+        <div class="mb-3">
+            {% if auction.id in user_watchlist_ids %}
+            <form method="post" action="{% url 'remove-from-watchlist' auction.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-heart-fill"></i> Remove from Watchlist
+                </button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'add-to-watchlist' auction.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-heart"></i> Add to Watchlist
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Auction Info Card -->
+        <div class="card shadow mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Auction Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-6"><strong>Seller:</strong></div>
+                    <div class="col-6">
+                        <i class="bi bi-person-circle"></i> {{ auction.seller.username }}
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6"><strong>Starting Price:</strong></div>
+                    <div class="col-6">${{ auction.starting_price }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6"><strong>Current Price:</strong></div>
+                    <div class="col-6">
+                        <span class="text-success fw-bold fs-4">${{ auction.current_price }}</span>
+                    </div>
+                </div>
+                {% if highest_bid %}
+                <div class="row mb-2">
+                    <div class="col-6"><strong>Highest Bidder:</strong></div>
+                    <div class="col-6">
+                        <span class="badge bg-success">{{ highest_bid.bidder.username }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="row mb-2">
+                    <div class="col-6"><strong>Time Remaining:</strong></div>
+                    <div class="col-6">
+                        <span id="countdown" class="countdown-timer text-danger"></span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6"><strong>Status:</strong></div>
+                    <div class="col-6">
+                        {% if auction.is_active %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Active</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Closed</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bidding Section -->
+        {% if user.is_authenticated and auction.is_active and auction.seller != user %}
+        <div class="card shadow mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> Place Your Bid</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'place-bid' auction.pk %}">
+                    {% csrf_token %}
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">$</span>
+                        {{ bid_form.amount }}
+                    </div>
+                    <small class="text-muted d-block mb-3">
+                        <i class="bi bi-info-circle"></i> Minimum bid: ${{ auction.current_price|add:"0.01" }}
+                    </small>
+                    <button type="submit" class="btn btn-success w-100 btn-lg">
+                        <i class="bi bi-hammer"></i> Place Bid
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Chat Button for Buyers -->
+        <a href="{% url 'start-chat' auction.pk %}" class="btn btn-info w-100 mb-3">
+            <i class="bi bi-chat-dots"></i> Chat with Seller
+        </a>
+        
+        {% elif not user.is_authenticated %}
+        <div class="alert alert-info">
+            <i class="bi bi-lock"></i> Please <a href="{% url 'login' %}?next={{ request.path }}" class="alert-link">login</a> to place a bid.
+        </div>
+        {% elif auction.seller == user %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> You cannot bid on your own auction.
+        </div>
+        {% elif not auction.is_active %}
+        <div class="alert alert-danger">
+            <i class="bi bi-x-circle"></i> This auction has ended.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Description and Bid History -->
+<div class="row mt-4">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Description</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-justify">{{ auction.description|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Bid History ({{ bids|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if bids %}
+                <div class="list-group list-group-flush">
+                    {% for bid in bids %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-person-circle"></i> 
+                                <strong>{{ bid.bidder.username }}</strong>
+                                {% if bid == highest_bid %}
+                                <span class="badge bg-success ms-2">Highest</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-success fw-bold">${{ bid.amount }}</span>
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i> {{ bid.timestamp|timesince }} ago
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox display-4"></i>
+                    <p class="mt-2">No bids yet. Be the first to bid!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const endTime = new Date("{{ auction.end_time|date:'Y-m-d H:i:s' }}").getTime();
+    
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = endTime - now;
+        
+        if (distance < 0) {
+            document.getElementById("countdown").innerHTML = '<span class="badge bg-danger">EXPIRED</span>';
+            clearInterval(countdownInterval);
+            return;
+        }
+        
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        document.getElementById("countdown").innerHTML = 
+            `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+    
+    updateCountdown();
+    const countdownInterval = setInterval(updateCountdown, 1000);
+</script>
+{% endblock %}

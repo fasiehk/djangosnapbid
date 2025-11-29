@@ -1,0 +1,110 @@
+{% extends 'auctions/base.html' %}
+
+{% block title %}Create Auction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Auction</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">Title *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">Category *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <div class="text-danger">{{ form.category.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Select a category for your item</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.starting_price.id_for_label }}" class="form-label">Starting Price *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.starting_price }}
+                            </div>
+                            {% if form.starting_price.errors %}
+                                <div class="text-danger">{{ form.starting_price.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.current_price.id_for_label }}" class="form-label">Current Price *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.current_price }}
+                            </div>
+                            {% if form.current_price.errors %}
+                                <div class="text-danger">{{ form.current_price.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Usually same as starting price</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.end_time.id_for_label }}" class="form-label">Auction End Time *</label>
+                        {{ form.end_time }}
+                        {% if form.end_time.errors %}
+                            <div class="text-danger">{{ form.end_time.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Format: YYYY-MM-DD HH:MM (24-hour format)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.image.id_for_label }}" class="form-label">Primary Image</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <div class="text-danger">{{ form.image.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Main image for your auction</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="images" class="form-label">Additional Images (Gallery)</label>
+                        <input type="file" name="images" id="images" class="form-control" multiple accept="image/*">
+                        <small class="text-muted">Select multiple images to create a gallery (Ctrl/Cmd + Click)</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'my-auctions' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Auction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Preview selected images
+    document.getElementById('images').addEventListener('change', function(e) {
+        const files = e.target.files;
+        console.log(`${files.length} image(s) selected`);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'auctions/base.html' %}
+
+{% block title %}My Auctions{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>My Auction Listings</h1>
+    <a href="{% url 'create-auction' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Create New Auction
+    </a>
+</div>
+
+<!-- Status Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <h3 class="text-success">{{ approved_count }}</h3>
+                <p class="mb-0">Approved</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-warning">
+            <div class="card-body">
+                <h3 class="text-warning">{{ pending_count }}</h3>
+                <p class="mb-0">
+                    <a href="{% url 'pending-auctions' %}" class="text-decoration-none">
+                        Pending Approval
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-danger">
+            <div class="card-body">
+                <h3 class="text-danger">{{ rejected_count }}</h3>
+                <p class="mb-0">
+                    <a href="{% url 'rejected-auctions' %}" class="text-decoration-none">
+                        Rejected
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if auctions %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Starting Price</th>
+                <th>Current Price</th>
+                <th>Approval</th>
+                <th>Status</th>
+                <th>End Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for auction in auctions %}
+            <tr>
+                <td>
+                    {% if auction.get_primary_image %}
+                    <img src="{{ auction.get_primary_image.url }}" alt="{{ auction.title }}" 
+                         style="width: 50px; height: 50px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-secondary" style="width: 50px; height: 50px;"></div>
+                    {% endif %}
+                </td>
+                <td>{{ auction.title }}</td>
+                <td>${{ auction.starting_price }}</td>
+                <td>${{ auction.current_price }}</td>
+                <td>
+                    {% if auction.approval_status == 'approved' %}
+                    <span class="badge bg-success">
+                        <i class="bi bi-check-circle"></i> Approved
+                    </span>
+                    {% elif auction.approval_status == 'pending' %}
+                    <span class="badge bg-warning">
+                        <i class="bi bi-clock"></i> Pending
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger">
+                        <i class="bi bi-x-circle"></i> Rejected
+                    </span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if auction.is_active %}
+                    <span class="badge bg-success">Active</span>
+                    {% else %}
+                    <span class="badge bg-danger">Closed</span>
+                    {% endif %}
+                </td>
+                <td>{{ auction.end_time|date:"M d, Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'auction-detail' auction.pk %}" class="btn btn-sm btn-info">View</a>
+                    {% if auction.approval_status != 'approved' %}
+                    <a href="{% url 'edit-auction' auction.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    {% endif %}
+                    <a href="{% url 'delete-auction' auction.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="alert alert-info">
+    <h4>No auctions yet!</h4>
+    <p>Start creating your first auction item.</p>
+</div>
+{% endif %}
+{% endblock %}
