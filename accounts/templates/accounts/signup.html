@@ -1,75 +1,153 @@
 {% extends 'auctions/base.html' %}
 
-{% block title %}Sign Up{% endblock %}
+{% block title %}Sign Up - AuctionHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #FF8C42;
+        --secondary: #FFF5B7;
+        --accent-blue: #A9E5FF;
+        --accent-green: #B7FFD1;
+        --accent-lavender: #E7D7FF;
+        --neutral: #2E2E2E;
+    }
+    
+    .input-field:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.1);
+    }
+    
+    .gradient-bg {
+        background: linear-gradient(135deg, var(--accent-lavender), var(--accent-blue));
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h3 class="mb-0"><i class="bi bi-person-plus"></i> Create Account</h3>
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--primary), #FF6B42);">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                </svg>
             </div>
-            <div class="card-body">
-                <form method="post">
+            <h2 class="text-4xl font-bold mb-2" style="color: var(--neutral);">{{ page_title|default:"Create Account" }}</h2>
+            <p class="text-lg" style="color: var(--neutral);">{{ page_subtitle|default:"Join AuctionHub to bid and sell" }}</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border-2" style="border-color: var(--accent-lavender);">
+            <div class="px-8 py-10">
+                <form method="post" class="space-y-6">
                     {% csrf_token %}
                     
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger">
-                            {{ form.non_field_errors }}
-                        </div>
+                    <div class="p-4 rounded-lg" style="background-color: #FCA5A5;">
+                        <p class="text-sm font-medium text-gray-900">{{ form.non_field_errors }}</p>
+                    </div>
                     {% endif %}
                     
-                    <div class="mb-3">
-                        <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                    <!-- Username -->
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="block text-sm font-bold mb-2" style="color: var(--neutral);">
+                            Username *
+                        </label>
                         {{ form.username }}
                         {% if form.username.errors %}
-                            <div class="text-danger">{{ form.username.errors }}</div>
+                        <p class="mt-2 text-sm text-red-600">{{ form.username.errors.0 }}</p>
+                        {% endif %}
+                        {% if form.username.help_text %}
+                        <p class="mt-2 text-sm" style="color: var(--neutral);">{{ form.username.help_text }}</p>
                         {% endif %}
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-sm font-bold mb-2" style="color: var(--neutral);">
+                            Email Address *
+                        </label>
                         {{ form.email }}
                         {% if form.email.errors %}
-                            <div class="text-danger">{{ form.email.errors }}</div>
+                        <p class="mt-2 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                        {% if form.email.help_text %}
+                        <p class="mt-2 text-sm" style="color: var(--neutral);">{{ form.email.help_text }}</p>
                         {% endif %}
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
-                            {{ form.first_name }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
-                            {{ form.last_name }}
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+
+                    <!-- Password1 -->
+                    <div>
+                        <label for="{{ form.password1.id_for_label }}" class="block text-sm font-bold mb-2" style="color: var(--neutral);">
+                            Password *
+                        </label>
                         {{ form.password1 }}
                         {% if form.password1.errors %}
-                            <div class="text-danger">{{ form.password1.errors }}</div>
+                        <p class="mt-2 text-sm text-red-600">{{ form.password1.errors.0 }}</p>
                         {% endif %}
-                        <small class="text-muted">Your password must contain at least 8 characters.</small>
+                        {% if form.password1.help_text %}
+                        <p class="mt-2 text-sm" style="color: var(--neutral);">{{ form.password1.help_text }}</p>
+                        {% endif %}
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+
+                    <!-- Password2 -->
+                    <div>
+                        <label for="{{ form.password2.id_for_label }}" class="block text-sm font-bold mb-2" style="color: var(--neutral);">
+                            Confirm Password *
+                        </label>
                         {{ form.password2 }}
                         {% if form.password2.errors %}
-                            <div class="text-danger">{{ form.password2.errors }}</div>
+                        <p class="mt-2 text-sm text-red-600">{{ form.password2.errors.0 }}</p>
+                        {% endif %}
+                        {% if form.password2.help_text %}
+                        <p class="mt-2 text-sm" style="color: var(--neutral);">{{ form.password2.help_text }}</p>
                         {% endif %}
                     </div>
-                    
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">Sign Up</button>
-                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" 
+                        class="w-full py-4 rounded-lg text-white font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg flex items-center justify-center gap-2"
+                        style="background: linear-gradient(135deg, var(--primary), #FF6B42);">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        Create Account
+                    </button>
                 </form>
-                
-                <hr>
-                <p class="text-center mb-0">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-8 py-6 text-center" style="background-color: var(--secondary);">
+                <p class="text-sm" style="color: var(--neutral);">
+                    Already have an account?
+                    <a href="{% url 'login' %}" class="font-bold hover:underline" style="color: var(--primary);">
+                        Log In
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Benefits -->
+        <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+            <div class="p-4 rounded-lg" style="background-color: var(--accent-green);">
+                <svg class="w-8 h-8 mx-auto mb-2" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                <p class="text-xs font-semibold" style="color: var(--neutral);">Secure</p>
+            </div>
+            <div class="p-4 rounded-lg" style="background-color: var(--accent-blue);">
+                <svg class="w-8 h-8 mx-auto mb-2" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <p class="text-xs font-semibold" style="color: var(--neutral);">Fast</p>
+            </div>
+            <div class="p-4 rounded-lg" style="background-color: var(--accent-lavender);">
+                <svg class="w-8 h-8 mx-auto mb-2" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+                </svg>
+                <p class="text-xs font-semibold" style="color: var(--neutral);">Trusted</p>
             </div>
         </div>
     </div>

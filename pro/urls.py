@@ -19,14 +19,29 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+# Chat views wired directly to ensure names match templates/JS
+from chatapp.views import (
+    ChatThreadListView, ChatThreadDetailView, StartChatView,
+    SendMessageView, GetMessagesView
+)
+
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # Apps
+    path('', include('auctions.urls')),
     path('accounts/', include('accounts.urls')),
     path('dashboard/', include('dashboard.urls')),
-    path('chat/', include('chatapp.urls')),
-    path('', include('auctions.urls')),
+
+    # Chat routes (names used in templates/JS)
+    path('chat/threads/', ChatThreadListView.as_view(), name='chat-list'),
+    path('chat/thread/<int:pk>/', ChatThreadDetailView.as_view(), name='chat-detail'),
+    path('chat/start/<int:item_id>/', StartChatView.as_view(), name='start-chat'),
+    path('chat/thread/<int:thread_id>/send/', SendMessageView.as_view(), name='send-message'),
+    path('chat/thread/<int:thread_id>/messages/', GetMessagesView.as_view(), name='get-messages'),
 ]
 
+# Static/media in development
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

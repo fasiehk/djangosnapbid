@@ -2,241 +2,433 @@
 
 {% block title %}Active Auctions - AuctionHub{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Color Scheme Variables */
+    :root {
+        --primary: #FF8C42;
+        --secondary: #FFF5B7;
+        --accent-blue: #A9E5FF;
+        --accent-green: #B7FFD1;
+        --accent-lavender: #E7D7FF;
+        --neutral: #2E2E2E;
+        --bg: #FFFFFF;
+    }
+    
+    /* Fade-in animation on scroll */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .auction-card {
+        animation: fadeInUp 0.6s ease-out;
+        animation-fill-mode: both;
+    }
+    
+    .auction-card:nth-child(1) { animation-delay: 0.1s; }
+    .auction-card:nth-child(2) { animation-delay: 0.2s; }
+    .auction-card:nth-child(3) { animation-delay: 0.3s; }
+    .auction-card:nth-child(4) { animation-delay: 0.4s; }
+    
+    /* Card hover effect */
+    .auction-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(255, 140, 66, 0.2);
+    }
+    
+    /* Bid button reveal on hover */
+    .bid-overlay {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .auction-card:hover .bid-overlay {
+        opacity: 1;
+    }
+    
+    /* Countdown timer pulse */
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+    
+    .countdown-urgent {
+        animation: pulse 2s infinite;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<!-- Search and Filter Section -->
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <form method="get" action="{% url 'auctions-home' %}" id="searchForm">
-            <div class="row g-3">
+<div class="space-y-8">
+    <!-- Search and Filter Section -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border-2 border-accent-lavender" style="border-color: var(--accent-lavender);">
+        <form method="get" action="{% url 'auctions-home' %}" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <!-- Search Query -->
-                <div class="col-md-4">
-                    <label class="form-label">Search</label>
+                <div>
+                    <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Search</label>
                     {{ search_form.query }}
                 </div>
                 
                 <!-- Category -->
-                <div class="col-md-3">
-                    <label class="form-label">Category</label>
+                <div>
+                    <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Category</label>
                     {{ search_form.category }}
                 </div>
                 
                 <!-- Sort By -->
-                <div class="col-md-3">
-                    <label class="form-label">Sort By</label>
+                <div>
+                    <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Sort By</label>
                     {{ search_form.sort_by }}
                 </div>
                 
                 <!-- Search Button -->
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search"></i> Search
+                <div class="flex items-end">
+                    <button type="submit" class="w-full px-6 py-3 rounded-lg text-white font-semibold transition-all duration-300 hover:scale-105 shadow-md" 
+                        style="background-color: var(--primary);">
+                        <svg class="inline w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        Search
                     </button>
                 </div>
             </div>
             
             <!-- Advanced Filters Toggle -->
-            <div class="mt-3">
-                <a class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" href="#advancedFilters">
-                    <i class="bi bi-funnel"></i> Advanced Filters
-                </a>
-                {% if has_filters %}
-                <a href="{% url 'auctions-home' %}" class="btn btn-sm btn-outline-danger ms-2">
-                    <i class="bi bi-x-circle"></i> Clear Filters
-                </a>
-                {% endif %}
-            </div>
-            
-            <!-- Advanced Filters Collapse -->
-            <div class="collapse mt-3" id="advancedFilters">
-                <div class="card card-body bg-light">
-                    <div class="row g-3">
+            <div x-data="{ showFilters: false }" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <button type="button" @click="showFilters = !showFilters" 
+                        class="text-sm font-medium flex items-center gap-2 px-4 py-2 rounded-lg transition-colors duration-300 hover:bg-accent-blue" 
+                        style="color: var(--primary);">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                        </svg>
+                        Advanced Filters
+                    </button>
+                    {% if has_filters %}
+                    <a href="{% url 'auctions-home' %}" class="text-sm font-medium px-4 py-2 rounded-lg transition-colors duration-300" 
+                        style="background-color: var(--accent-lavender); color: var(--neutral);">
+                        <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Clear Filters
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Advanced Filters Collapse -->
+                <div x-show="showFilters" 
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform -translate-y-4"
+                    x-transition:enter-end="opacity-100 transform translate-y-0"
+                    class="p-6 rounded-xl" style="background-color: var(--secondary);">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <!-- Seller -->
-                        <div class="col-md-3">
-                            <label class="form-label">Seller</label>
+                        <div>
+                            <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Seller</label>
                             {{ search_form.seller }}
                         </div>
                         
                         <!-- Min Price -->
-                        <div class="col-md-2">
-                            <label class="form-label">Min Price</label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                {{ search_form.min_price }}
+                        <div>
+                            <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Min Price</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-3 font-semibold" style="color: var(--primary);">$</span>
+                                <div class="pl-8">{{ search_form.min_price }}</div>
                             </div>
                         </div>
                         
                         <!-- Max Price -->
-                        <div class="col-md-2">
-                            <label class="form-label">Max Price</label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                {{ search_form.max_price }}
+                        <div>
+                            <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Max Price</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-3 font-semibold" style="color: var(--primary);">$</span>
+                                <div class="pl-8">{{ search_form.max_price }}</div>
                             </div>
                         </div>
                         
                         <!-- Status -->
-                        <div class="col-md-3">
-                            <label class="form-label">Status</label>
+                        <div>
+                            <label class="block text-sm font-medium mb-2" style="color: var(--neutral);">Status</label>
                             {{ search_form.status }}
-                        </div>
-                        
-                        <!-- Apply Button -->
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="submit" class="btn btn-success w-100">Apply</button>
                         </div>
                     </div>
                 </div>
             </div>
         </form>
     </div>
-</div>
 
-<!-- Results Info -->
-<div class="row mb-3">
-    <div class="col">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h4>Active Auctions
-                    {% if total_results %}
-                    <span class="badge bg-primary">{{ total_results }} result{{ total_results|pluralize }}</span>
-                    {% endif %}
-                </h4>
-                {% if has_filters %}
-                <p class="text-muted mb-0"><i class="bi bi-filter"></i> Filters applied</p>
+    <!-- Results Info -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold mb-2" style="color: var(--neutral);">
+                Active Auctions
+                {% if total_results %}
+                <span class="inline-block px-4 py-1 rounded-full text-lg ml-2" style="background-color: var(--primary); color: white;">
+                    {{ total_results }}
+                </span>
                 {% endif %}
-            </div>
-            <a href="{% url 'advanced-search' %}" class="btn btn-outline-primary">
-                <i class="bi bi-search"></i> Advanced Search
-            </a>
+            </h1>
+            {% if has_filters %}
+            <p class="flex items-center gap-2" style="color: var(--neutral);">
+                <svg class="w-5 h-5" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+                Filters applied
+            </p>
+            {% endif %}
         </div>
+        <a href="{% url 'advanced-search' %}" class="px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 shadow-md" 
+            style="background-color: var(--accent-blue); color: var(--neutral);">
+            <svg class="inline w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            Advanced Search
+        </a>
     </div>
-</div>
 
-<!-- Auction Grid -->
-{% if auctions %}
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
-    {% for auction in auctions %}
-    <div class="col">
-        <div class="card h-100 shadow-sm hover-shadow position-relative">
-            <!-- Watchlist Badge (if authenticated) -->
+    <!-- Auction Cards Grid -->
+    {% if auctions %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for auction in auctions %}
+        <div class="auction-card group relative bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-300 border-2 hover:border-primary" 
+            style="border-color: var(--accent-lavender);">
+            
+            <!-- Watchlist Heart Button -->
             {% if user.is_authenticated and auction.seller != user %}
-            <div class="position-absolute top-0 end-0 p-2" style="z-index: 10;">
+            <div class="absolute top-3 right-3 z-20">
                 {% if auction.id in user_watchlist_ids %}
+                <!-- Remove from Watchlist -->
                 <form method="post" action="{% url 'remove-from-watchlist' auction.pk %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.path }}">
-                    <button type="submit" class="btn btn-sm btn-danger" title="Remove from watchlist">
-                        <i class="bi bi-heart-fill"></i>
+                    <button type="submit" 
+                        class="p-2 rounded-full transition-all duration-300 hover:scale-110 shadow-lg" 
+                        style="background-color: var(--primary);" 
+                        title="Remove from watchlist">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+                        </svg>
                     </button>
                 </form>
                 {% else %}
+                <!-- Add to Watchlist -->
                 <form method="post" action="{% url 'add-to-watchlist' auction.pk %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.path }}">
-                    <button type="submit" class="btn btn-sm btn-outline-light bg-white" title="Add to watchlist">
-                        <i class="bi bi-heart"></i>
+                    <button type="submit" 
+                        class="p-2 bg-white rounded-full shadow-lg transition-all duration-300 hover:scale-110" 
+                        title="Add to watchlist">
+                        <svg class="w-6 h-6" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
                     </button>
                 </form>
                 {% endif %}
             </div>
             {% endif %}
             
-            {% if auction.image %}
-            <img src="{{ auction.image.url }}" class="card-img-top" alt="{{ auction.title }}" style="height: 200px; object-fit: cover;">
-            {% else %}
-            <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
-                <i class="bi bi-image text-white" style="font-size: 3rem;"></i>
+            <!-- Image Container -->
+            <div class="relative h-64 overflow-hidden">
+                {% if auction.get_primary_image %}
+                <img src="{{ auction.get_primary_image.url }}" alt="{{ auction.title }}" 
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent-lavender), var(--accent-blue));">
+                    <svg class="w-20 h-20 text-white opacity-50" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                {% endif %}
+                
+                <!-- Bid Overlay -->
+                <div class="bid-overlay absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex items-end justify-center pb-6">
+                    <a href="{% url 'auction-detail' auction.pk %}" 
+                        class="px-8 py-3 rounded-lg text-white font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg" 
+                        style="background-color: var(--primary);">
+                        Place Bid →
+                    </a>
+                </div>
             </div>
-            {% endif %}
             
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">{{ auction.title|truncatewords:5 }}</h5>
-                <p class="card-text text-muted small flex-grow-1">{{ auction.description|truncatewords:15 }}</p>
+            <!-- Card Content -->
+            <div class="p-5 space-y-3">
+                <!-- Title -->
+                <h3 class="text-lg font-bold truncate" style="color: var(--neutral);">
+                    {{ auction.title }}
+                </h3>
                 
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-primary fs-6">${{ auction.current_price }}</span>
-                    {% if auction.category %}
-                    <span class="badge bg-secondary">{{ auction.category.name }}</span>
-                    {% endif %}
+                <!-- Category Badge -->
+                {% if auction.category %}
+                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium" 
+                    style="background-color: var(--secondary); color: var(--neutral);">
+                    {{ auction.category.name }}
+                </span>
+                {% endif %}
+                
+                <!-- Current Price -->
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium" style="color: var(--neutral);">Current Bid</span>
+                    <span class="text-2xl font-bold" style="color: var(--primary);">
+                        ${{ auction.current_price }}
+                    </span>
                 </div>
                 
-                <div class="text-muted small mb-2">
-                    <i class="bi bi-person"></i> {{ auction.seller.username }}
+                <!-- Seller -->
+                <div class="flex items-center gap-2 text-sm" style="color: var(--neutral);">
+                    <svg class="w-5 h-5" style="color: var(--accent-blue);" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-medium">{{ auction.seller.username }}</span>
                 </div>
                 
-                <div class="text-muted small mb-3">
-                    <i class="bi bi-clock"></i> Ends {{ auction.end_time|date:"M d, Y" }}
+                <!-- Countdown Timer -->
+                <div class="pt-3 border-t" style="border-color: var(--accent-lavender);">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium" style="color: var(--neutral);">Ends in</span>
+                        <div class="countdown-timer text-sm font-bold px-3 py-1 rounded-lg" 
+                            style="background-color: var(--accent-green); color: var(--neutral);"
+                            data-end-time="{{ auction.end_time|date:'Y-m-d H:i:s' }}">
+                            Calculating...
+                        </div>
+                    </div>
                 </div>
-                
-                <a href="{% url 'auction-detail' auction.pk %}" class="btn btn-outline-primary w-100 mt-auto">
-                    <i class="bi bi-eye"></i> View Details
-                </a>
             </div>
         </div>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
 
-<!-- Pagination -->
-{% if is_paginated %}
-<nav class="mt-5">
-    <ul class="pagination justify-content-center">
-        {% if page_obj.has_previous %}
-        <li class="page-item">
-            <a class="page-link" href="?{{ request.GET.urlencode }}&page=1">
-                <i class="bi bi-chevron-double-left"></i> First
-            </a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">
-                <i class="bi bi-chevron-left"></i> Previous
-            </a>
-        </li>
-        {% endif %}
-        
-        <li class="page-item active">
-            <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
-        </li>
-        
-        {% if page_obj.has_next %}
-        <li class="page-item">
-            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">
-                Next <i class="bi bi-chevron-right"></i>
-            </a>
-        </li>
-        <li class="page-item">
-            <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.paginator.num_pages }}">
-                Last <i class="bi bi-chevron-double-right"></i>
-            </a>
-        </li>
-        {% endif %}
-    </ul>
-</nav>
-{% endif %}
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="mt-12">
+        <ul class="flex justify-center items-center gap-2">
+            {% if page_obj.has_previous %}
+            <li>
+                <a href="?{{ request.GET.urlencode }}&page=1" 
+                    class="px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:scale-105" 
+                    style="background-color: var(--accent-lavender); color: var(--neutral);">
+                    « First
+                </a>
+            </li>
+            <li>
+                <a href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}" 
+                    class="px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:scale-105" 
+                    style="background-color: var(--accent-blue); color: var(--neutral);">
+                    ‹ Previous
+                </a>
+            </li>
+            {% endif %}
+            
+            <li>
+                <span class="px-6 py-2 rounded-lg font-bold" 
+                    style="background-color: var(--primary); color: white;">
+                    {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+            
+            {% if page_obj.has_next %}
+            <li>
+                <a href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}" 
+                    class="px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:scale-105" 
+                    style="background-color: var(--accent-blue); color: var(--neutral);">
+                    Next ›
+                </a>
+            </li>
+            <li>
+                <a href="?{{ request.GET.urlencode }}&page={{ page_obj.paginator.num_pages }}" 
+                    class="px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:scale-105" 
+                    style="background-color: var(--accent-lavender); color: var(--neutral);">
+                    Last »
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
 
-{% else %}
-<!-- Empty State -->
-<div class="text-center py-5">
-    <i class="bi bi-inbox display-1 text-muted"></i>
-    <h2 class="mt-3">No Auctions Found</h2>
-    {% if has_filters %}
-    <p class="text-muted">Try adjusting your filters</p>
-    <a href="{% url 'auctions-home' %}" class="btn btn-primary btn-lg mt-3">
-        <i class="bi bi-x-circle"></i> Clear Filters
-    </a>
     {% else %}
-    <p class="text-muted">There are no active auctions at the moment.</p>
+    <!-- Empty State -->
+    <div class="text-center py-20 px-4 rounded-2xl" style="background: linear-gradient(135deg, var(--accent-lavender), var(--accent-blue));">
+        <svg class="w-32 h-32 mx-auto mb-6 opacity-50" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+        </svg>
+        <h2 class="text-3xl font-bold mb-4" style="color: var(--neutral);">No Auctions Found</h2>
+        {% if has_filters %}
+        <p class="text-lg mb-6" style="color: var(--neutral);">Try adjusting your filters</p>
+        <a href="{% url 'auctions-home' %}" class="inline-block px-8 py-3 rounded-lg text-white font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg" 
+            style="background-color: var(--primary);">
+            Clear Filters
+        </a>
+        {% else %}
+        <p class="text-lg" style="color: var(--neutral);">Check back soon for new auctions!</p>
+        {% endif %}
+    </div>
     {% endif %}
 </div>
-{% endif %}
 {% endblock %}
 
-{% block extra_css %}
-<style>
-    .hover-shadow:hover {
-        transform: translateY(-5px);
-        transition: all 0.3s ease;
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+{% block extra_js %}
+<script>
+    // Countdown Timer Function
+    function updateCountdowns() {
+        document.querySelectorAll('.countdown-timer').forEach(timer => {
+            const endTime = new Date(timer.dataset.endTime).getTime();
+            const now = new Date().getTime();
+            const distance = endTime - now;
+            
+            if (distance < 0) {
+                timer.textContent = 'EXPIRED';
+                timer.style.backgroundColor = '#EF4444';
+                timer.style.color = 'white';
+                return;
+            }
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            
+            if (days > 0) {
+                timer.textContent = `${days}d ${hours}h ${minutes}m`;
+            } else if (hours > 0) {
+                timer.textContent = `${hours}h ${minutes}m ${seconds}s`;
+            } else {
+                timer.textContent = `${minutes}m ${seconds}s`;
+                timer.classList.add('countdown-urgent');
+                timer.style.backgroundColor = '#FF8C42';
+                timer.style.color = 'white';
+            }
+        });
     }
-</style>
+    
+    // Update countdowns every second
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+    
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.auction-card').forEach(card => {
+        observer.observe(card);
+    });
+</script>
 {% endblock %}

@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import BuyerDashboardView, SellerDashboardView
+from . import views
 
 urlpatterns = [
-    path('buyer/', BuyerDashboardView.as_view(), name='buyer-dashboard'),
-    path('seller/', SellerDashboardView.as_view(), name='seller-dashboard'),
+    path('buyer/', views.buyer_dashboard, name='buyer-dashboard'),
+    path('seller/', views.seller_dashboard, name='seller-dashboard'),
 ]

@@ -1,96 +1,274 @@
 {% extends 'auctions/base.html' %}
 
-{% block title %}Seller Dashboard{% endblock %}
+{% block title %}Seller Dashboard - AuctionHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #FF8C42;
+        --secondary: #FFF5B7;
+        --accent-blue: #A9E5FF;
+        --accent-green: #B7FFD1;
+        --accent-lavender: #E7D7FF;
+        --neutral: #2E2E2E;
+        --bg: #FFFFFF;
+    }
+    
+    .stat-card {
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-8px);
+    }
+    
+    .auction-row {
+        transition: all 0.3s ease;
+    }
+    
+    .auction-row:hover {
+        transform: translateX(8px);
+        box-shadow: -4px 0 0 var(--primary);
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-slide-in {
+        animation: slideIn 0.5s ease-out;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col">
-        <h1><i class="bi bi-shop"></i> Seller Dashboard</h1>
-        <p class="text-muted">Manage your auction listings and track performance</p>
-    </div>
-    <div class="col-auto">
-        <a href="{% url 'create-auction' %}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Create New Auction
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold mb-2" style="color: var(--neutral);">
+                <svg class="inline w-10 h-10 mr-2" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                Seller Dashboard
+            </h1>
+            <p class="text-lg" style="color: var(--neutral);">Monitor your auctions and sales performance</p>
+        </div>
+        <a href="{% url 'create-auction' %}" 
+            class="px-8 py-4 rounded-lg text-white font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg flex items-center gap-2"
+            style="background: linear-gradient(135deg, var(--primary), #FF6B42);">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Create New Auction
         </a>
     </div>
-</div>
 
-{% if auctions %}
-<div class="card shadow">
-    <div class="card-header bg-success text-white">
-        <h5 class="mb-0">My Auction Items</h5>
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Auctions -->
+        <div class="stat-card bg-white rounded-2xl shadow-lg p-6 border-2" style="border-color: var(--accent-blue);">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium mb-1" style="color: var(--neutral);">Total Auctions</p>
+                    <p class="text-4xl font-bold" style="color: var(--primary);">{{ total_auctions }}</p>
+                    <p class="text-xs mt-2" style="color: var(--neutral);">All time</p>
+                </div>
+                <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background-color: var(--accent-blue);">
+                    <svg class="w-8 h-8" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Auctions -->
+        <div class="stat-card bg-white rounded-2xl shadow-lg p-6 border-2" style="border-color: var(--accent-green);">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium mb-1" style="color: var(--neutral);">Active Auctions</p>
+                    <p class="text-4xl font-bold" style="color: var(--primary);">{{ active_auctions }}</p>
+                    <p class="text-xs mt-2" style="color: var(--neutral);">Currently live</p>
+                </div>
+                <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background-color: var(--accent-green);">
+                    <svg class="w-8 h-8" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Bids Received -->
+        <div class="stat-card bg-white rounded-2xl shadow-lg p-6 border-2" style="border-color: var(--secondary);">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium mb-1" style="color: var(--neutral);">Total Bids</p>
+                    <p class="text-4xl font-bold" style="color: var(--primary);">{{ total_bids }}</p>
+                    <p class="text-xs mt-2" style="color: var(--neutral);">Bids received</p>
+                </div>
+                <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background-color: var(--secondary);">
+                    <svg class="w-8 h-8" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div class="stat-card bg-white rounded-2xl shadow-lg p-6 border-2" style="border-color: var(--accent-lavender);">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium mb-1" style="color: var(--neutral);">Total Revenue</p>
+                    <p class="text-4xl font-bold" style="color: var(--primary);">${{ total_revenue|floatformat:0 }}</p>
+                    <p class="text-xs mt-2" style="color: var(--neutral);">Current bids value</p>
+                </div>
+                <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background-color: var(--accent-lavender);">
+                    <svg class="w-8 h-8" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="{% url 'my-auctions' %}" 
+            class="bg-white rounded-2xl shadow-lg p-6 border-2 transition-all duration-300 hover:scale-105 text-center"
+            style="border-color: var(--accent-blue);">
+            <svg class="w-12 h-12 mx-auto mb-3" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+            <h3 class="text-lg font-bold mb-2" style="color: var(--neutral);">Manage Auctions</h3>
+            <p class="text-sm" style="color: var(--neutral);">View and edit your listings</p>
+        </a>
+
+        <a href="{% url 'pending-auctions' %}" 
+            class="bg-white rounded-2xl shadow-lg p-6 border-2 transition-all duration-300 hover:scale-105 text-center"
+            style="border-color: var(--secondary);">
+            <svg class="w-12 h-12 mx-auto mb-3" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <h3 class="text-lg font-bold mb-2" style="color: var(--neutral);">Pending Approval</h3>
+            <p class="text-sm" style="color: var(--neutral);">{{ pending_count }} waiting for review</p>
+        </a>
+
+        <a href="{% url 'chat-list' %}" 
+            class="bg-white rounded-2xl shadow-lg p-6 border-2 transition-all duration-300 hover:scale-105 text-center"
+            style="border-color: var(--accent-lavender);">
+            <svg class="w-12 h-12 mx-auto mb-3" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+            <h3 class="text-lg font-bold mb-2" style="color: var(--neutral);">Messages</h3>
+            <p class="text-sm" style="color: var(--neutral);">Chat with buyers</p>
+        </a>
+    </div>
+
+    <!-- Recent Auctions with Bids -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2" style="border-color: var(--accent-lavender);">
+        <div class="px-6 py-4" style="background-color: var(--accent-blue);">
+            <h2 class="text-xl font-bold" style="color: var(--neutral);">Recent Auctions with Activity</h2>
+        </div>
+
+        {% if recent_auctions %}
+        <!-- Desktop View -->
+        <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full">
+                <thead style="background-color: var(--secondary);">
                     <tr>
-                        <th>Item</th>
-                        <th>Starting Price</th>
-                        <th>Current Price</th>
-                        <th>Highest Bid</th>
-                        <th>Total Bids</th>
-                        <th>Status</th>
-                        <th>End Time</th>
-                        <th>Actions</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Item</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Current Price</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Bids</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Highest Bidder</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Status</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Ends In</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold" style="color: var(--neutral);">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for auction in auctions %}
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                {% if auction.image %}
-                                <img src="{{ auction.image.url }}" alt="{{ auction.title }}" 
-                                     class="me-2" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                    {% for auction in recent_auctions %}
+                    <tr class="auction-row border-b" style="border-color: var(--accent-lavender);">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-4">
+                                {% if auction.get_primary_image %}
+                                <img src="{{ auction.get_primary_image.url }}" alt="{{ auction.title }}" 
+                                    class="w-20 h-20 object-cover rounded-lg">
+                                {% else %}
+                                <div class="w-20 h-20 rounded-lg flex items-center justify-center" style="background-color: var(--accent-lavender);">
+                                    <svg class="w-8 h-8" style="color: var(--neutral);" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
                                 {% endif %}
                                 <div>
-                                    <strong>{{ auction.title }}</strong><br>
-                                    <small class="text-muted">{{ auction.category.name }}</small>
+                                    <p class="font-bold" style="color: var(--neutral);">{{ auction.title }}</p>
+                                    <p class="text-sm" style="color: var(--neutral);">Created {{ auction.created_at|timesince }} ago</p>
                                 </div>
                             </div>
                         </td>
-                        <td>${{ auction.starting_price }}</td>
-                        <td><strong class="text-primary">${{ auction.current_price }}</strong></td>
-                        <td>
-                            {% if auction.highest_bid_amount %}
-                                <span class="text-success">${{ auction.highest_bid_amount }}</span>
-                                {% with highest_bid=auction.get_highest_bid %}
-                                {% if highest_bid %}
-                                    <br><small class="text-muted">by {{ highest_bid.bidder.username }}</small>
-                                {% endif %}
-                                {% endwith %}
+                        <td class="px-6 py-4">
+                            <span class="text-2xl font-bold" style="color: var(--primary);">${{ auction.current_price }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-4 py-2 rounded-full text-sm font-bold" 
+                                style="background-color: var(--accent-green); color: var(--neutral);">
+                                {{ auction.bids.count }} bids
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% with highest_bid=auction.get_highest_bid %}
+                            {% if highest_bid %}
+                            <div class="flex items-center gap-2">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: var(--accent-blue);">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-sm" style="color: var(--neutral);">{{ highest_bid.bidder.username }}</p>
+                                    <p class="text-xs" style="color: var(--neutral);">${{ highest_bid.amount }}</p>
+                                </div>
+                            </div>
                             {% else %}
-                                <span class="text-muted">No bids</span>
+                            <span class="text-sm italic" style="color: var(--neutral);">No bids yet</span>
                             {% endif %}
+                            {% endwith %}
                         </td>
-                        <td>
-                            <span class="badge bg-info">{{ auction.bid_count }}</span>
-                        </td>
-                        <td>
+                        <td class="px-6 py-4">
                             {% if auction.is_active %}
-                                {% if auction.is_expired %}
-                                    <span class="badge bg-warning">Expired</span>
-                                {% else %}
-                                    <span class="badge bg-success">Active</span>
-                                {% endif %}
+                            <span class="px-3 py-1 rounded-full text-sm font-bold text-white" style="background-color: var(--primary);">
+                                🔥 Active
+                            </span>
                             {% else %}
-                                <span class="badge bg-danger">Closed</span>
+                            <span class="px-3 py-1 rounded-full text-sm font-bold" style="background-color: var(--accent-lavender); color: var(--neutral);">
+                                Closed
+                            </span>
                             {% endif %}
                         </td>
-                        <td>
-                            <small>{{ auction.end_time|date:"M d, Y" }}<br>{{ auction.end_time|date:"H:i" }}</small>
+                        <td class="px-6 py-4">
+                            <div class="countdown-timer text-sm font-bold px-3 py-1 rounded-lg w-fit" 
+                                style="background-color: var(--accent-green); color: var(--neutral);"
+                                data-end-time="{{ auction.end_time|date:'Y-m-d H:i:s' }}">
+                                Calculating...
+                            </div>
                         </td>
-                        <td>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <a href="{% url 'auction-detail' auction.pk %}" class="btn btn-outline-primary" title="View">
-                                    <i class="bi bi-eye"></i>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <a href="{% url 'auction-detail' auction.pk %}" 
+                                    class="p-2 rounded-lg transition-all duration-300 hover:scale-110" 
+                                    style="background-color: var(--accent-blue);" title="View">
+                                    <svg class="w-5 h-5" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
                                 </a>
-                                <a href="{% url 'edit-auction' auction.pk %}" class="btn btn-outline-warning" title="Edit">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <a href="{% url 'delete-auction' auction.pk %}" class="btn btn-outline-danger" title="Delete">
-                                    <i class="bi bi-trash"></i>
+                                <a href="{% url 'edit-auction' auction.pk %}" 
+                                    class="p-2 rounded-lg transition-all duration-300 hover:scale-110" 
+                                    style="background-color: var(--secondary);" title="Edit">
+                                    <svg class="w-5 h-5" style="color: var(--neutral);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
                                 </a>
                             </div>
                         </td>
@@ -99,89 +277,136 @@
                 </tbody>
             </table>
         </div>
-    </div>
-</div>
 
-{% if is_paginated %}
-<nav class="mt-4">
-    <ul class="pagination justify-content-center">
-        {% if page_obj.has_previous %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
-        {% endif %}
-        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
-        {% if page_obj.has_next %}
-        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
-        {% endif %}
-    </ul>
-</nav>
-{% endif %}
-
-<!-- Summary Cards -->
-<div class="row mt-4">
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h3 class="text-success">{{ auctions|length }}</h3>
-                <p class="text-muted mb-0">Total Auctions</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h3 class="text-primary">
-                    {% with active=0 %}
-                    {% for auction in auctions %}
-                        {% if auction.is_active %}
-                            {% with active=active|add:1 %}{% endwith %}
+        <!-- Mobile View -->
+        <div class="lg:hidden divide-y" style="border-color: var(--accent-lavender);">
+            {% for auction in recent_auctions %}
+            <div class="p-4 space-y-4">
+                <div class="flex items-center gap-4">
+                    {% if auction.get_primary_image %}
+                    <img src="{{ auction.get_primary_image.url }}" alt="{{ auction.title }}" 
+                        class="w-24 h-24 object-cover rounded-lg">
+                    {% else %}
+                    <div class="w-24 h-24 rounded-lg flex items-center justify-center" style="background-color: var(--accent-lavender);">
+                        <svg class="w-10 h-10" style="color: var(--neutral);" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    <div class="flex-1">
+                        <h3 class="font-bold mb-1" style="color: var(--neutral);">{{ auction.title }}</h3>
+                        <div class="flex gap-2 flex-wrap">
+                            {% if auction.is_active %}
+                            <span class="px-2 py-1 rounded-full text-xs font-bold text-white" style="background-color: var(--primary);">Active</span>
+                            {% else %}
+                            <span class="px-2 py-1 rounded-full text-xs font-bold" style="background-color: var(--accent-lavender); color: var(--neutral);">Closed</span>
+                            {% endif %}
+                            <span class="px-2 py-1 rounded-full text-xs font-bold" style="background-color: var(--accent-green); color: var(--neutral);">
+                                {{ auction.bids.count }} bids
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--neutral);">Current Price</p>
+                        <p class="text-lg font-bold" style="color: var(--primary);">${{ auction.current_price }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs mb-1" style="color: var(--neutral);">Highest Bidder</p>
+                        {% with highest_bid=auction.get_highest_bid %}
+                        {% if highest_bid %}
+                        <p class="text-sm font-bold" style="color: var(--neutral);">{{ highest_bid.bidder.username }}</p>
+                        {% else %}
+                        <p class="text-sm italic" style="color: var(--neutral);">No bids</p>
                         {% endif %}
-                    {% endfor %}
-                    {{ active }}
-                    {% endwith %}
-                </h3>
-                <p class="text-muted mb-0">Active Auctions</p>
+                        {% endwith %}
+                    </div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <a href="{% url 'auction-detail' auction.pk %}" class="flex-1 py-2 text-center rounded-lg font-semibold" style="background-color: var(--accent-blue); color: var(--neutral);">View</a>
+                    <a href="{% url 'edit-auction' auction.pk %}" class="flex-1 py-2 text-center rounded-lg font-semibold" style="background-color: var(--secondary); color: var(--neutral);">Edit</a>
+                </div>
             </div>
+            {% endfor %}
         </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h3 class="text-info">
-                    {% with total_bids=0 %}
-                    {% for auction in auctions %}
-                        {% with total_bids=total_bids|add:auction.bid_count %}{% endwith %}
-                    {% endfor %}
-                    {{ total_bids }}
-                    {% endwith %}
-                </h3>
-                <p class="text-muted mb-0">Total Bids Received</p>
-            </div>
+        {% else %}
+        <div class="p-12 text-center">
+            <svg class="w-24 h-24 mx-auto mb-4" style="color: var(--accent-lavender);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+            </svg>
+            <h3 class="text-2xl font-bold mb-2" style="color: var(--neutral);">No Auctions Yet</h3>
+            <p class="mb-6" style="color: var(--neutral);">Create your first auction to start selling!</p>
+            <a href="{% url 'create-auction' %}" 
+                class="inline-block px-8 py-3 rounded-lg text-white font-bold transition-all duration-300 hover:scale-105 shadow-lg"
+                style="background: linear-gradient(135deg, var(--primary), #FF6B42);">
+                Create Auction
+            </a>
         </div>
+        {% endif %}
     </div>
-    <div class="col-md-3">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <h3 class="text-warning">
-                    {% with with_bids=0 %}
-                    {% for auction in auctions %}
-                        {% if auction.bid_count > 0 %}
-                            {% with with_bids=with_bids|add:1 %}{% endwith %}
-                        {% endif %}
-                    {% endfor %}
-                    {{ with_bids }}
-                    {% endwith %}
-                </h3>
-                <p class="text-muted mb-0">Items With Bids</p>
-            </div>
-        </div>
-    </div>
-</div>
 
-{% else %}
-<div class="alert alert-info">
-    <h4><i class="bi bi-info-circle"></i> No Auctions Yet</h4>
-    <p>You haven't created any auction listings yet. Start selling now!</p>
-    <a href="{% url 'create-auction' %}" class="btn btn-success">Create Your First Auction</a>
+    <!-- Performance Chart Placeholder -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 border-2" style="border-color: var(--accent-lavender);">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2" style="color: var(--neutral);">
+            <svg class="w-7 h-7" style="color: var(--primary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Sales Analytics
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center p-6 rounded-xl" style="background-color: var(--accent-blue);">
+                <p class="text-sm font-medium mb-2" style="color: var(--neutral);">Average Bid Amount</p>
+                <p class="text-3xl font-bold" style="color: var(--primary);">${{ average_bid|floatformat:2 }}</p>
+            </div>
+            <div class="text-center p-6 rounded-xl" style="background-color: var(--accent-green);">
+                <p class="text-sm font-medium mb-2" style="color: var(--neutral);">Success Rate</p>
+                <p class="text-3xl font-bold" style="color: var(--primary);">{{ success_rate|floatformat:0 }}%</p>
+            </div>
+            <div class="text-center p-6 rounded-xl" style="background-color: var(--secondary);">
+                <p class="text-sm font-medium mb-2" style="color: var(--neutral);">Avg. Bids per Auction</p>
+                <p class="text-3xl font-bold" style="color: var(--primary);">{{ avg_bids_per_auction|floatformat:1 }}</p>
+            </div>
+        </div>
+    </div>
 </div>
-{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Countdown Timer Function
+    function updateCountdowns() {
+        document.querySelectorAll('.countdown-timer').forEach(timer => {
+            const endTime = new Date(timer.dataset.endTime).getTime();
+            const now = new Date().getTime();
+            const distance = endTime - now;
+            
+            if (distance < 0) {
+                timer.textContent = 'EXPIRED';
+                timer.style.backgroundColor = '#EF4444';
+                timer.style.color = 'white';
+                return;
+            }
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (days > 0) {
+                timer.textContent = `${days}d ${hours}h`;
+            } else if (hours > 0) {
+                timer.textContent = `${hours}h ${minutes}m`;
+            } else {
+                timer.textContent = `${minutes}m`;
+                timer.style.backgroundColor = '#FF8C42';
+                timer.style.color = 'white';
+            }
+        });
+    }
+    
+    updateCountdowns();
+    setInterval(updateCountdowns, 60000); // Update every minute
+</script>
 {% endblock %}

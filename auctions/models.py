@@ -83,27 +83,23 @@ class Bid(models.Model):
         ordering = ['-amount', '-timestamp']  # Order by highest amount first, then most recent
 
     def __str__(self):
-        return f"{self.bidder.username} - ${self.amount} on {self.item.title}"
+        return f"{self.bidder.username} bid ${self.amount} on {self.item.title}"
     
     def get_status(self):
-        """
-        Returns bid status: Leading, Outbid, Won, or Lost
-        """
+        """Returns the status of this bid: Leading, Outbid, Won, or Lost"""
         auction = self.item
         highest_bid = auction.get_highest_bid()
         
-        # Check if auction has ended
-        if auction.is_expired() or not auction.is_active:
-            if highest_bid and highest_bid.id == self.id:
-                return 'Won'
-            else:
-                return 'Lost'
-        else:
-            # Auction is still active
+        if auction.is_active:
             if highest_bid and highest_bid.id == self.id:
                 return 'Leading'
             else:
                 return 'Outbid'
+        else:
+            if highest_bid and highest_bid.id == self.id:
+                return 'Won'
+            else:
+                return 'Lost'
     
     def get_status_class(self):
         """Returns Bootstrap class for status badge"""

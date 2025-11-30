@@ -4,19 +4,22 @@ from .models import AuctionItem, Category
 class AuctionItemForm(forms.ModelForm):
     class Meta:
         model = AuctionItem
-        fields = ['title', 'description', 'starting_price', 'current_price', 'image', 'category', 'end_time']
+        fields = ['title', 'description', 'category', 'starting_price', 'current_price', 'end_time', 'image']
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 4, 'class': 'form-control'}),
-            'end_time': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
             'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'category': forms.Select(attrs={
+                'class': 'form-control',
+                'id': 'id_category'
+            }),
             'starting_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'current_price': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'image': forms.FileInput(attrs={'class': 'form-control'}),
-            'category': forms.Select(attrs={'class': 'form-control'}),
+            'end_time': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
         }
-
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Ensure categories are loaded
         self.fields['category'].queryset = Category.objects.all()
         self.fields['category'].empty_label = "Select a category"
 

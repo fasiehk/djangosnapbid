@@ -38,7 +38,7 @@ class ChatThreadListView(LoginRequiredMixin, ListView):
     Shows all chat threads of logged-in user (buyer or seller)
     """
     model = ChatThread
-    template_name = 'chatapp/chat_list.html'
+    template_name = 'chatapp/thread_list.html'  # Changed from 'chatapp/chat_list.html'
     context_object_name = 'threads'
     paginate_by = 20
 
@@ -83,29 +83,15 @@ class ChatThreadDetailView(LoginRequiredMixin, DetailView):
         # Get all messages in reverse order (oldest first for display)
         context['messages'] = thread.messages.order_by('timestamp')
         
-        # Determine user role (use self.request.user instead of request.user)
+        # Determine user role
         context['user_role'] = 'Buyer' if thread.buyer == self.request.user else 'Seller'
         context['other_user'] = thread.seller if thread.buyer == self.request.user else thread.buyer
         
         return context
-
-
-class SendMessageView(LoginRequiredMixin, View):
-    """
-    Handles sending a message (POST request)
-    Saves ChatMessage and redirects back to thread detail
-    """
-    def post(self, request, thread_id):
-        # Get thread where user is either buyer or seller
-        try:
-            thread = ChatThread.objects.get(
-                Q(buyer=request.user) | Q(seller=request.user),
-                id=thread_id
-            )
-        except ChatThread.DoesNotExist:
-            messages.error(request, "Thread not found or you don't have permission.")
-            return redirect('chat-list')
-        
+    
+    def post(self, request, *args, **kwargs):
+        """Handle message sending via POST"""
+        thread = self.get_object()
         message_text = request.POST.get('message', '').strip()
         
         if message_text:
@@ -115,7 +101,7 @@ class SendMessageView(LoginRequiredMixin, View):
                 message=message_text
             )
             
-            # If AJAX request, return JSON (no success message)
+            # If AJAX request, return JSON (no messages)
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({
                     'success': True,
@@ -125,14 +111,18 @@ class SendMessageView(LoginRequiredMixin, View):
                     'timestamp': chat_message.timestamp.strftime('%I:%M %p'),
                     'is_current_user': chat_message.sender == request.user
                 })
-            
-            # Only show success message for non-AJAX requests
-            messages.success(request, "Message sent!")
-        else:
-            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                return JsonResponse({'success': False, 'error': 'Message cannot be empty'})
-            messages.error(request, "Message cannot be empty.")
         
+        # Non-AJAX or empty message: redirect back
+        return redirect('chat-detail', pk=thread.id)
+
+
+class SendMessageView(LoginRequiredMixin, View):
+    """
+    DEPRECATED: Kept for backward compatibility
+    Messages are now handled directly in ChatThreadDetailView.post()
+    """
+    def post(self, request, thread_id):
+        # Redirect to the detail view which now handles POST
         return redirect('chat-detail', pk=thread_id)
 
 
